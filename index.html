@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>認証フロー</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      background-color: #f5f5f5;
+    }
+
+    .header {
+      background-color: #F5A500;
+      height: 60px;
+      width: 100%;
+    }
+
+    .screen {
+      display: none;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .active {
+      display: block;
+    }
+
+    .container {
+      max-width: 400px;
+      margin: 30px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input[type="text"] {
+      padding: 10px;
+      width: 80%;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #F5A500;
+      border: none;
+      color: white;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    #loaderGif {
+      width: 100px;
+      margin-top: 20px;
+    }
+
+    #message {
+      font-size: 20px;
+      color: green;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header"></div>
+
+  <!-- 認証画面 -->
+  <div id="screen-auth" class="screen active">
+    <div class="container">
+      <h1>認証番号を入力してください</h1>
+      <input type="text" id="authInput" placeholder="認証番号を入力">
+      <br>
+      <button id="submitBtn">送信</button>
+    </div>
+  </div>
+
+  <!-- ローディング画面 -->
+  <div id="screen-loading" class="screen">
+    <div class="container">
+      <h2>認証中...</h2>
+      <img id="loaderGif" src="loading.gif" alt="読み込み中">
+    </div>
+  </div>
+
+  <!-- 完了画面 -->
+  <div id="screen-complete" class="screen">
+    <div class="container">
+      <h2>認証完了</h2>
+      <div id="message">認証が正常に完了しました。</div>
+    </div>
+  </div>
+
+  <script>
+    const correctCode = "1234";
+    const input = document.getElementById("authInput");
+    const submitBtn = document.getElementById("submitBtn");
+
+    const screenAuth = document.getElementById("screen-auth");
+    const screenLoading = document.getElementById("screen-loading");
+    const screenComplete = document.getElementById("screen-complete");
+    const loaderGif = document.getElementById("loaderGif");
+
+    function showScreen(screen) {
+      screenAuth.classList.remove("active");
+      screenLoading.classList.remove("active");
+      screenComplete.classList.remove("active");
+      screen.classList.add("active");
+    }
+
+    submitBtn.addEventListener("click", () => {
+      const enteredCode = input.value.trim();
+      if (enteredCode === correctCode) {
+        showScreen(screenLoading);
+
+        // 最初の2秒表示
+        setTimeout(() => {
+          loaderGif.style.display = "none";
+
+          // 一瞬非表示 → 再表示
+          setTimeout(() => {
+            loaderGif.style.display = "block";
+
+            // 5秒後に完了画面へ
+            setTimeout(() => {
+              showScreen(screenComplete);
+            }, 5000);
+          }, 100);
+        }, 2000);
+      } else {
+        alert("認証番号が違います");
+      }
+    });
+  </script>
+</body>
+</html>
